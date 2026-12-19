@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Launchpad</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f2631;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(13, 17, 23, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand-bar, .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.active, .btn.primary {
+      background: var(--accent);
+      color: #06131c;
+      border-color: var(--accent);
+    }
+    .btn.copied {
+      background: var(--ok);
+      color: #052e16;
+      border-color: var(--ok);
+    }
+    .btn.small { padding: 5px 10px; font-size: 12px; }
+    main { max-width: 1120px; margin: 0 auto; padding: 18px; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input, select, textarea {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    textarea { width: 100%; min-height: 76px; resize: vertical; }
+    .shortcuts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .badge.video { border-color: #a855f7; color: #d8b4fe; }
+    .badge.photo { border-color: #38bdf8; color: #bae6fd; }
+    .badge.motion { border-color: #f59e0b; color: #fde68a; }
+    .badge.done { border-color: var(--ok); color: #86efac; }
+    .section-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 12px 0 6px;
+      font-weight: 700;
+    }
+    .prompt-grid, .copy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+    }
+    .box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .box pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: #c9d1d9;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+    .media-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    @media (max-width: 720px) {
+      .media-row { grid-template-columns: 1fr; }
+    }
+    .checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .checks input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--ok); }
+    .notice {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+    }
+    #pinGate {
+      max-width: 380px;
+      margin: 60px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    #toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--surface-2);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      display: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-bar">
+      <button class="btn" id="btn-popi" onclick="switchBrand('popi')">POP-i Ice Cream</button>
+      <button class="btn" id="btn-contreras" onclick="switchBrand('contreras')">Contreras Designs</button>
+    </div>
+    <div class="controls">
+      <button class="btn small" onclick="loadPosts()">Refresh</button>
+      <button class="btn small" onclick="resetPin()">Lock / PIN</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="pinGate" style="display:none;">
+      <h3 style="margin-top:0;">Enter Launchpad PIN</h3>
+      <p style="color:var(--muted);font-size:13px;">Stored locally in this browser so your public GitHub repo stays protected.</p>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <input id="pinInput" type="password" placeholder="Apps Script PIN" style="flex:1;" onkeydown="if(event.key==='Enter')savePin()" />
+        <button class="btn primary" onclick="savePin()">Unlock</button>
+      </div>
+    </div>
+
+    <div id="app" style="display:none;">
+      <div class="shortcuts" id="shortcutBar"></div>
+
+      <div class="toolbar">
+        <div class="tabs">
+          <button class="btn active" id="tab-prep" onclick="setMode('prep')">1. Prep Prompts & Media</button>
+          <button class="btn" id="tab-schedule" onclick="setMode('schedule')">2. Batch Schedule (5 Platforms)</button>
+        </div>
+        <div class="filters">
+          <select id="statusFilter" onchange="render()">
+            <option value="ALL">All Statuses</option>
+            <option value="Draft">Draft</option>
+            <option value="Media Ready">Media Ready</option>
+            <option value="Scheduled">Scheduled</option>
+          </select>
+          <input id="searchBox" type="text" placeholder="Filter date, flavor, pillar..." oninput="render()" />
+        </div>
+      </div>
+
+      <div id="list"></div>
+    </div>
+  </main>
+
+  <div id="toast"></div>
+
+  <script>
+    const BRANDS = {
+      popi: {
+        name: "POP-i Ice Cream",
+        accent: "#38bdf8",
+        apiUrl: "https://script.google.com/macros/s/AKfycbxZOIORtv0ZSsdp3JZYyf267mVisKYiQL6OtNcuQ7pIkRjUc7WTmGExDD4JGCtPXFuW/exec",
+        driveFolder: "https://drive.google.com/drive/folders/1hvVTWegJ5Q7hIMWwbVSejEFqRQwyQA07?usp=sharing",
+        sheetUrl: "https://docs.google.com/spreadsheets/d/1AOFMPu-NBEVlpMMHTEKJpyB3rrWa6RAlyqqqxAk1BlE/edit?usp=sharing"
+      },
+      contreras: {
+        name: "Contreras Designs",
+        accent: "#34d399",
+        apiUrl: "https://script.google.com/macros/s/AKfycbzfGM4xqJ9Lwf4K9aCMfbSWlTGaBWkmytd6zWNrPt-hYXVVmN0yMwSq2ypnrQvbRIFvpg/exec",
+        driveFolder: "https://drive.google.com/drive/folders/12Iy6MSbmQxWhV3Grc3H_vFjzSC94lrvK?usp=sharing",
+        sheetUrl: "https://docs.google.com/spreadsheets/d/1AfNcL26zV5gYeE4FDfhcJoY_Rti20XcGrvosnlFU3RI/edit?usp=sharing"
+      }
+    };
+
+    const PLATFORMS = [
+      { key: "IG_Post", done: "IG_Done", label: "Instagram" },
+      { key: "FB_Post", done: "FB_Done", label: "Facebook" },
+      { key: "X_Post", done: "X_Done", label: "X", limit: 280 },
+      { key: "Website_Post", done: "Web_Done", label: "Website" },
+      { key: "Google_Update_Post", done: "GBP_Done", label: "Google Update" }
+    ];
+
+    let currentBrand = "popi";
+    let currentMode = "prep";
+    let posts = [];
+    const textStore = new Map();
+
+    function init() {
+      const urlBrand = new URLSearchParams(window.location.search).get("brand");
+      if (urlBrand && BRANDS[urlBrand]) currentBrand = urlBrand;
+      applyBrandTheme();
+      if (!localStorage.getItem("launchpad_pin")) {
+        document.getElementById("pinGate").style.display = "block";
+        document.getElementById("app").style.display = "none";
+      } else {
+        document.getElementById("pinGate").style.display = "none";
+        document.getElementById("app").style.display = "block";
+        loadPosts();
+      }
+    }
+
+    function savePin() {
+      const val = document.getElementById("pinInput").value.trim();
+      if (!val) return;
+      localStorage.setItem("launchpad_pin", val);
+      document.getElementById("pinInput").value = "";
+      init();
+    }
+
+    function resetPin() {
+      localStorage.removeItem("launchpad_pin");
+      posts = [];
+      init();
+    }
+
+    function switchBrand(key) {
+      currentBrand = key;
+      const u = new URL(window.location.href);
+      u.searchParams.set("brand", key);
+      history.replaceState({}, "", u);
+      applyBrandTheme();
+      if (localStorage.getItem("launchpad_pin")) loadPosts();
+    }
+
+    function applyBrandTheme() {
+      const b = BRANDS[currentBrand];
+      document.documentElement.style.setProperty("--accent", b.accent);
+      document.title = b.name + " | Social Launchpad";
+      document.getElementById("btn-popi").classList.toggle("active", currentBrand === "popi");
+      document.getElementById("btn-contreras").classList.toggle("active", currentBrand === "contreras");
+      document.getElementById("shortcutBar").innerHTML = `
+        <a class="btn small" href="${b.driveFolder}" target="_blank">Drive Media Folder</a>
+        <a class="btn small" href="${b.sheetUrl}" target="_blank">Google Sheet</a>
+        <a class="btn small" href="https://business.facebook.com/latest/content_calendar" target="_blank">Meta Business Suite</a>
+        <a class="btn small" href="https://x.com/compose/post" target="_blank">X Composer</a>
+        <a class="btn small" href="https://business.google.com/" target="_blank">Google Business Profile</a>
+      `;
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById("tab-prep").classList.toggle("active", mode === "prep");
+      document.getElementById("tab-schedule").classList.toggle("active", mode === "schedule");
+      render();
+    }
+
+    async function loadPosts() {
+      const list = document.getElementById("list");
+      const b = BRANDS[currentBrand];
+      list.innerHTML = `<div class="notice">Loading ${esc(b.name)} calendar...</div>`;
+      try {
+        const pin = localStorage.getItem("launchpad_pin") || "";
+        const res = await fetch(b.apiUrl + "?pin=" + encodeURIComponent(pin));
+        const json = await res.json();
+        if (!json.ok) {
+          list.innerHTML = `<div class="notice" style="color:var(--danger);">${esc(json.error || "Failed to load")}</div>`;
+          return;
+        }
+        posts = json.posts || [];
+        render();
+      } catch (err) {
+        list.innerHTML = `<div class="notice" style="color:var(--danger);">Connection error: ${esc(String(err))}</div>`;
+      }
+    }
+
+    async function updatePost(postId, updates, silent) {
+      const b = BRANDS[currentBrand];
+      const pin = localStorage.getItem("launchpad_pin") || "";
+      try {
+        const res = await fetch(b.apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ pin, postId, updates })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          toast("Save failed: " + (json.error || "Unknown error"));
+          return false;
+        }
+        const local = posts.find(p => p.Post_ID === postId);
+        if (local) Object.assign(local, updates);
+        if (!silent) toast("Saved " + postId);
+        return true;
+      } catch (err) {
+        toast("Network error saving " + postId);
+        return false;
+      }
+    }
+
+    function driveDownloadUrl(url) {
+      if (!url) return "";
+      const m = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/) || url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      return m ? `https://drive.google.com/uc?export=download&id=${m[1]}` : url;
+    }
+
+    function render() {
+      textStore.clear();
+      const list = document.getElementById("list");
+      const statusF = document.getElementById("statusFilter").value;
+      const q = document.getElementById("searchBox").value.trim().toLowerCase();
+
+      const filtered = posts.filter(p => {
+        if (statusF !== "ALL" && p.Status !== statusF) return false;
+        if (q) {
+          const hay = [p.Post_ID, p.Publish_Date, p.Format, p.Pillar, p.FB_Post, p.IG_Post].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="notice">No matching posts yet. Once Gemini adds Draft rows to the Sheet, hit Refresh.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(p => currentMode === "prep" ? renderPrepCard(p) : renderScheduleCard(p)).join("");
+    }
+
+    function formatBadge(fmt) {
+      const f = (fmt || "").toLowerCase();
+      if (f.includes("video")) return `<span class="badge video">${esc(fmt)}</span>`;
+      if (f.includes("motion")) return `<span class="badge motion">${esc(fmt)}</span>`;
+      return `<span class="badge photo">${esc(fmt || "Photo")}</span>`;
+    }
+
+    function storeCopy(id, field, val) {
+      const k = id + "::" + field;
+      textStore.set(k, val || "");
+      return k;
+    }
+
+    function renderPrepCard(p) {
+      const isVideo = (p.Format || "").toLowerCase().includes("video");
+      let promptBlocks = "";
+      if (isVideo) {
+        const kBroll = storeCopy(p.Post_ID, "broll", p.B_Roll_Prompt);
+        const kScript = storeCopy(p.Post_ID, "script", p.Avatar_Script);
+        const kAvatar = storeCopy(p.Post_ID, "avatar", p.Avatar_Prompt);
+        promptBlocks = `
+          <div class="prompt-grid">
+            ${promptBox("B-Roll Prompt (9:16)", kBroll, p.B_Roll_Prompt)}
+            ${promptBox("Avatar Script (10s)", kScript, p.Avatar_Script)}
+            ${promptBox("1:1 Avatar Prompt", kAvatar, p.Avatar_Prompt)}
+          </div>`;
+      } else {
+        const kPhoto = storeCopy(p.Post_ID, "photo", p.Photo_Motion_Prompt);
+        promptBlocks = `
+          <div class="prompt-grid">
+            ${promptBox("Photo / Motion Edit Prompt", kPhoto, p.Photo_Motion_Prompt)}
+          </div>`;
+      }
+
+      return `
+        <div class="card">
+          <div class="card-head">
+            <div class="meta">
+              <strong>${esc(p.Publish_Date || "Unscheduled")}</strong>
+              <span class="badge">${esc(p.Post_ID)}</span>
+              ${formatBadge(p.Format)}
+              <span class="badge">${esc(p.Pillar || "General")}</span>
+            </div>
+            <select onchange="changeStatus('${escAttr(p.Post_ID)}', this.value)">
+              <option value="Draft" ${p.Status === "Draft" ? "selected" : ""}>Draft</option>
+              <option value="Media Ready" ${p.Status === "Media Ready" ? "selected" : ""}>Media Ready</option>
+              <option value="Scheduled" ${p.Status === "Scheduled" ? "selected" : ""}>Scheduled</option>
+            </select>
+          </div>
+          <div class="section-label">Generation Prompts</div>
+          ${promptBlocks}
+          <div class="section-label">Finished Google Drive Links</div>
+          <div class="media-row">
+            <input id="media-${escAttr(p.Post_ID)}" type="text" placeholder="Final Media Drive Link (MP4 or JPG)" value="${escAttr(p.Final_Media_Link)}" />
+            <input id="backup-${escAttr(p.Post_ID)}" type="text" placeholder="Static JPG Backup Link (for GBP on video rows)" value="${escAttr(p.Static_Backup_Link)}" />
+            <button class="btn primary" onclick="saveMedia('${escAttr(p.Post_ID)}')">Save Links</button>
+          </div>
+        </div>`;
+    }
+
+    function renderScheduleCard(p) {
+      const dlMain = driveDownloadUrl(p.Final_Media_Link);
+      const dlStatic = driveDownloadUrl(p.Static_Backup_Link);
+
+      const copyBlocks = PLATFORMS.map(pl => {
+        const text = p[pl.key] || "";
+        const key = storeCopy(p.Post_ID, pl.key, text);
+        const countBadge = pl.limit ? ` <span style="color:${text.length > pl.limit ? 'var(--danger)' : 'var(--muted)'};font-weight:400;">(${text.length}/${pl.limit})</span>` : "";
+        return `
+          <div class="box">
+            <div class="box-head">
+              <span>${pl.label}${countBadge}</span>
+              <button class="btn small" onclick="copyText('${escAttr(key)}', this)">Copy</button>
+            </div>
+            <pre>${esc(text || "(empty)")}</pre>
+          </div>`;
+      }).join("");
+
+      const checks = PLATFORMS.map(pl => `
+        <label>
+          <input type="checkbox" ${p[pl.done] ? "checked" : ""} onchange="toggleDone('${escAttr(p.Post_ID)}', '${pl.done}', this.checked)" />
+          ${pl.label}
+        </label>`).join("");
+
+      return `
+        <div class="card">
+          <div class="card-head">
+            <div class="meta">
+              <strong>${esc(p.Publish_Date || "Unscheduled")}</strong>
+              <span class="badge">${esc(p.Post_ID)}</span>
+              ${formatBadge(p.Format)}
+              <span class="badge ${p.Status === "Scheduled" ? "done" : ""}">${esc(p.Status || "Draft")}</span>
+            </div>
+            <div class="controls">
+              ${dlMain ? `<a class="btn primary small" href="${escAttr(dlMain)}" target="_blank">Download Media</a>` : `<span style="font-size:12px;color:var(--warn);">No media link yet</span>`}
+              ${dlStatic ? `<a class="btn small" href="${escAttr(dlStatic)}" target="_blank">Download Static JPG (GBP)</a>` : ""}
+            </div>
+          </div>
+          <div class="copy-grid">${copyBlocks}</div>
+          <div class="checks">
+            <span style="font-size:12px;color:var(--muted);font-weight:700;">SCHEDULED:</span>
+            ${checks}
+          </div>
+        </div>`;
+    }
+
+    function promptBox(title, key, val) {
+      return `
+        <div class="box">
+          <div class="box-head">
+            <span>${title}</span>
+            <button class="btn small" onclick="copyText('${escAttr(key)}', this)">Copy</button>
+          </div>
+          <pre>${esc(val || "(blank)")}</pre>
+        </div>`;
+    }
+
+    async function copyText(key, btn) {
+      const val = textStore.get(key) || "";
+      if (!val) { toast("Nothing to copy"); return; }
+      await navigator.clipboard.writeText(val);
+      const old = btn.textContent;
+      btn.textContent = "Copied!";
+      btn.classList.add("copied");
+      setTimeout(() => { btn.textContent = old; btn.classList.remove("copied"); }, 1400);
+    }
+
+    async function saveMedia(postId) {
+      const media = document.getElementById("media-" + postId).value.trim();
+      const backup = document.getElementById("backup-" + postId).value.trim();
+      const p = posts.find(x => x.Post_ID === postId);
+      const updates = { Final_Media_Link: media, Static_Backup_Link: backup };
+      if (media && p && p.Status === "Draft") updates.Status = "Media Ready";
+      const ok = await updatePost(postId, updates);
+      if (ok) render();
+    }
+
+    async function changeStatus(postId, status) {
+      await updatePost(postId, { Status: status });
+    }
+
+    async function toggleDone(postId, field, checked) {
+      const p = posts.find(x => x.Post_ID === postId);
+      const updates = { [field]: checked };
+      if (p) {
+        p[field] = checked;
+        const allDone = PLATFORMS.every(pl => Boolean(p[pl.done]));
+        if (allDone && p.Status !== "Scheduled") updates.Status = "Scheduled";
+      }
+      const ok = await updatePost(postId, updates);
+      if (ok && updates.Status) render();
+    }
+
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => { t.style.display = "none"; }, 2200);
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    }
+    function escAttr(s) { return esc(s); }
+
+    init();
+  </script>
+</body>
+</html>
